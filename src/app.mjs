@@ -36,7 +36,7 @@ function thumb(photo) {
 }
 function item(listing) {
   const count = openCount(listing), selected=listing.id===state.listingId;
-  return '<button class="listing-row'+(selected?' selected':'')+'" type="button" data-action="select-listing" data-id="'+listing.id+'" data-focus="listing-'+listing.id+'" aria-pressed="'+selected+'" aria-label="'+escape(listing.title+', '+(count?count+' photos need guidance':'no open guidance'))+'">'+
+  return '<button class="listing-row'+(selected?' selected':'')+'" type="button" data-action="select-listing" data-id="'+listing.id+'" data-focus="listing-'+listing.id+'" aria-pressed="'+selected+'" aria-label="'+escape(listing.title+', '+listing.code+', '+listing.photos.length+' photos, '+(count?count+' photos need guidance':'no open guidance'))+'">'+
     '<img src="'+escape(listing.photos[0].src)+'" alt="" width="45" height="45"><span class="listing-copy"><strong>'+escape(listing.title)+'</strong><span>'+escape(listing.code)+' · '+listing.photos.length+' photos</span></span>'+
     (count?'<span class="listing-count" aria-hidden="true">'+count+'</span>':'<span class="listing-ok" aria-hidden="true">'+icon('check')+'</span>')+'</button>';
 }

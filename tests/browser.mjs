@@ -52,6 +52,10 @@ try{
   const layout=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {rail:box('.listings').x,workspace:box('.workspace-panel').x,photo:box('.photo-display').x,inspector:box('.inspector').x,photoTop:box('.photo-display').y,inspectorTop:box('.inspector').y}});
   if(width===1280){ assert(layout.workspace>layout.rail,'Listing rail on left');assert(layout.inspector>layout.photo,'Inspector beside preview'); }
   else assert(layout.inspectorTop>layout.photoTop,'Inspector follows preview on narrower screens');
+  if(width===390){
+   const mobile=await page.evaluate(()=>({rows:[...document.querySelectorAll('.listing-row')].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,scroll:e.scrollWidth,client:e.clientWidth,font:getComputedStyle(e.querySelector('strong')).fontSize})),filters:[...document.querySelectorAll('.filter')].map(e=>e.getBoundingClientRect().height)}));
+   assert(layout.photoTop<760,'Compact queue brings photo toward first viewport');assert.equal(mobile.rows.length,3);assert(mobile.rows.every(r=>r.width>=44&&r.height>=44&&r.scroll<=r.client&&r.font==='14px'));assert(mobile.filters.every(h=>h>=44));
+  }
  }
  await page.screenshot({path:new URL('../test-results/mobile.png',import.meta.url).pathname,fullPage:true});
  assert.deepEqual(external,[],'No outbound network requests');assert.deepEqual(failures,[],'No browser or HTTP errors');
