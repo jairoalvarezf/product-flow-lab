@@ -1,0 +1,13 @@
+import { cp, mkdir, rm, stat, readdir, readFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), dist = join(root, 'dist');
+const include = ['index.html','styles.css','src','assets'];
+await rm(dist,{recursive:true,force:true});
+await mkdir(dist,{recursive:true});
+for (const name of include) await cp(join(root,name),join(dist,name),{recursive:true});
+const html = await readFile(join(dist,'index.html'),'utf8');
+if (/<(?:script|link)\b[^>]+(?:src|href)=["']https?:/i.test(html)) throw Error('Prototype must not load remote dependencies');
+const assets = await readdir(join(dist,'assets'));
+for (const name of assets) if (!(await stat(join(dist,'assets',name))).isFile() || !name.endsWith('.svg')) throw Error('Unexpected public asset');
+console.log('Built dependency-free Photo Desk:', assets.length, 'synthetic local SVG assets.');

@@ -1,0 +1,16 @@
+{
+  "name": "product-flow-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A local-first product design prototype for per-photo quality feedback.",
+  "scripts": {
+    "test": "node --test tests/model.test.mjs",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/serve.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
