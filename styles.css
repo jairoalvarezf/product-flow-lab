@@ -121,3 +121,7 @@ h1{font-size:24px;line-height:1.25;font-weight:650;letter-spacing:-.02em}
  .listing-row img{width:36px;height:36px}.listing-copy{width:100%;display:block;flex:0 0 auto}.listing-copy strong{display:block;font-size:14px;line-height:18px;font-weight:600}.listing-copy>span{display:none}
  .listing-count,.listing-ok{position:absolute;top:8px;right:8px;min-width:20px;}
 }
+
+/* Authentic OFL Inter is the documented source fallback, served locally. */
+@font-face{font-family:Inter;src:url('./assets/inter-latin.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
+.error{position:relative;padding-right:40px}.error-close{position:absolute;top:8px;right:8px;display:grid;place-items:center;min-height:32px;min-width:32px;border:0;background:transparent;color:var(--muted);border-radius:5px}.error-close:hover{background:rgba(0,0,0,.06)}.error-close svg{width:16px;height:16px;flex:none}.error .error-close{margin:0}.error>svg{width:16px;height:16px;flex:none}.thumb-status.critical{background:white;border-color:var(--line)}.photo-card.critical:not(.selected){border-color:var(--error-marker)}@media(max-width:680px){.error{min-height:84px}.error-close{min-width:44px;min-height:44px;top:4px;right:4px}.error{padding-right:48px}}

@@ -8,8 +8,10 @@ let state = createInitialState();
 let fileJob = 0;
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
 const icon = (name, size = 17) => {
+  if(name==='negative')return '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#f23d4f"/><path d="M8 4.1v4.6M8 11.4v.3" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round"/></svg>';
   const paths = {
     check:'<path d="m5 12 4 4 10-10"/>',
+    close:'<path d="m5 5 14 14m0-14L5 19"/>',
     arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
     warning:'<path d="M12 8v5m0 4h.01"/><path d="M10.3 4.7 2.8 18a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L13.7 4.7a2 2 0 0 0-3.4 0z"/>',
     upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>',
@@ -25,12 +27,12 @@ const picture = (photo, className = '') => '<div class="picture '+className+'"><
 function photoState(photo) {
   if (photo.status === 'reviewed') return { text:'Reviewed', tone:'good', glyph:'check' };
   if (photo.status === 'clear') return { text:'No issue', tone:'neutral', glyph:'check' };
-  return { text: photo.issue.severity === 'blocking' ? 'Action needed' : 'Review suggested', tone:photo.issue.severity === 'blocking' ? 'critical':'caution', glyph:'warning' };
+  return { text: photo.issue.severity === 'blocking' ? 'Action needed' : 'Review suggested', tone:photo.issue.severity === 'blocking' ? 'critical':'caution', glyph:photo.issue.severity === 'blocking'?'negative':'warning' };
 }
 function pill(text, tone, glyph) { return '<span class="pill '+tone+'">'+(glyph?icon(glyph,13):'')+escape(text)+'</span>'; }
 function thumb(photo) {
   const active = photo.id === state.photoId, badge = photoState(photo);
-  return '<button class="photo-card'+(active?' selected':'')+'" type="button" data-action="select-photo" data-id="'+escape(photo.id)+'" data-focus="photo-'+escape(photo.id)+'" aria-pressed="'+active+'" aria-label="'+escape(photo.label+', '+badge.text)+'">'+
+  return '<button class="photo-card '+badge.tone+(active?' selected':'')+'" type="button" data-action="select-photo" data-id="'+escape(photo.id)+'" data-focus="photo-'+escape(photo.id)+'" aria-pressed="'+active+'" aria-label="'+escape(photo.label+', '+badge.text)+'">'+
     '<div class="thumb-image"><img src="'+escape(photo.src)+'" alt="" decoding="async"><span class="thumb-status '+badge.tone+'">'+icon(badge.glyph,15)+'</span></div>'+
     '<span class="thumb-label">'+escape(photo.label)+'</span><span class="thumb-caption">'+escape(badge.text)+'</span></button>';
 }
@@ -61,7 +63,7 @@ function renderPreview(photo) {
     '<div class="preview-actions">'+button('Cancel preview','cancel','secondary')+button('Confirm replacement','confirm','primary',{icon:'check'})+'</div></section>';
 }
 function renderError() {
-  return state.error ? '<div class="error" role="alert" id="file-error" tabindex="-1">'+icon('warning')+'<div><strong>Photo not ready for preview</strong><p>'+escape(state.error)+'</p>'+button('Choose another image','upload','text',{icon:'upload'})+button('Dismiss','dismiss-error','text')+'</div></div>' : '';
+  return state.error ? '<div class="error" role="alert" id="file-error" tabindex="-1">'+icon('negative',16)+'<div><strong>Photo not ready for preview</strong><p>'+escape(state.error)+'</p>'+button('Choose another image','upload','text',{icon:'upload'})+'</div><button type="button" class="error-close" data-action="dismiss-error" data-focus="dismiss-error" aria-label="Dismiss error">'+icon('close',16)+'</button></div>' : '';
 }
 function renderInspector(photo) {
   if (photo.status==='reviewed') return '<section class="inspector reviewed" aria-labelledby="inspector-title"><span class="step-index good-index">'+icon('check',22)+'</span><h3 id="inspector-title" tabindex="-1">Replacement confirmed</h3><p class="inspector-text">You reviewed this photo in the prototype. This is not a marketplace approval.</p><div class="guidance">Your previous photo is available until you reset this demo.</div><div class="stack-actions">'+button('Review next issue','next','primary',{icon:'arrow'})+button('Undo replacement','undo','secondary',{icon:'undo'})+'</div></section>';
@@ -75,7 +77,7 @@ function renderInspector(photo) {
 function renderWorkspace(listing, photo) {
   if (!listing || !photo) return '<section class="workspace-panel empty" aria-labelledby="empty-title"><div class="empty-art">'+icon('layers',45)+'</div><h2 id="empty-title" tabindex="-1">No open guidance</h2><p>There are no listings in this filter. You can return to all listings, review your changes, or reset the demo.</p><div class="preview-actions">'+button('View all listings','all','primary')+'</div></section>';
   const badge=photoState(photo),issues=openCount(listing);
-  return '<article class="workspace-panel" aria-labelledby="listing-title"><header class="listing-header"><div><p class="eyebrow">Listing '+escape(listing.code)+'</p><h2 id="listing-title">'+escape(listing.title)+'</h2><p>'+listing.photos.length+' photos · '+(issues?issues+' with open guidance':'No open guidance')+'</p></div>'+pill(issues?issues+' to review':'No open guidance',issues?'critical':'good',issues?'warning':'check')+'</header>'+
+  return '<article class="workspace-panel" aria-labelledby="listing-title"><header class="listing-header"><div><p class="eyebrow">Listing '+escape(listing.code)+'</p><h2 id="listing-title">'+escape(listing.title)+'</h2><p>'+listing.photos.length+' photos · '+(issues?issues+' with open guidance':'No open guidance')+'</p></div>'+pill(issues?issues+' to review':'No open guidance',issues?'critical':'good',issues?'negative':'check')+'</header>'+
     '<div class="media-section"><div class="media-title"><h3>Listing photos</h3></div><div class="photo-grid" role="group" aria-label="Listing photos">'+listing.photos.map(thumb).join('')+'</div></div>'+
     (state.preview? renderPreview(photo):
       '<div class="review-grid"><section class="photo-display" aria-label="Selected photo"><div class="display-head"><span>'+icon('image',18)+' '+escape(photo.label)+'</span>'+pill(badge.text,badge.tone,badge.glyph)+'</div>'+picture(photo,'main-image')+

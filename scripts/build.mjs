@@ -9,5 +9,5 @@ for (const name of include) await cp(join(root,name),join(dist,name),{recursive:
 const html = await readFile(join(dist,'index.html'),'utf8');
 if (/<(?:script|link)\b[^>]+(?:src|href)=["']https?:/i.test(html)) throw Error('Prototype must not load remote dependencies');
 const assets = await readdir(join(dist,'assets'));
-for (const name of assets) if (!(await stat(join(dist,'assets',name))).isFile() || !name.endsWith('.svg')) throw Error('Unexpected public asset');
-console.log('Built dependency-free Photo Desk:', assets.length, 'synthetic local SVG assets.');
+for (const name of assets) if (!(await stat(join(dist,'assets',name))).isFile() || !(name.endsWith('.svg') || name === 'inter-latin.woff2' || name === 'OFL.txt')) throw Error('Unexpected public asset');
+console.log('Built dependency-free Photo Desk:', assets.length, 'local assets (synthetic illustrations and licensed font).');
