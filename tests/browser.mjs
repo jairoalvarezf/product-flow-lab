@@ -45,12 +45,15 @@ try{
  for(let i=0;i<3;i++){await page.getByRole('button',{name:'Preview example'}).click();await page.getByRole('button',{name:'Confirm replacement'}).click();await page.getByRole('button',{name:'Review next issue'}).click()}
  assert(await page.getByRole('heading',{name:'No open guidance'}).isVisible());
  await page.getByRole('button',{name:'Reset demo'}).click();assert.equal(await page.locator('#inspector-title').innerText(),'Product is cut off');
- for(const [width,height] of [[1440,1000],[834,1112],[390,844]]){
+ for(const [width,height] of [[1280,900],[834,1112],[390,844]]){
   await page.setViewportSize({width,height});
   const metrics=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,images:[...document.images].every(i=>i.complete&&i.naturalWidth>0)}));
   assert.equal(metrics.scroll,metrics.viewport,'No horizontal overflow at '+width);assert(metrics.images,'Every photo asset loaded at '+width);
+  const layout=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {rail:box('.listings').x,workspace:box('.workspace-panel').x,photo:box('.photo-display').x,inspector:box('.inspector').x,photoTop:box('.photo-display').y,inspectorTop:box('.inspector').y}});
+  if(width===1280){ assert(layout.workspace>layout.rail,'Listing rail on left');assert(layout.inspector>layout.photo,'Inspector beside preview'); }
+  else assert(layout.inspectorTop>layout.photoTop,'Inspector follows preview on narrower screens');
  }
  await page.screenshot({path:new URL('../test-results/mobile.png',import.meta.url).pathname,fullPage:true});
  assert.deepEqual(external,[],'No outbound network requests');assert.deepEqual(failures,[],'No browser or HTTP errors');
- console.log('PASS browser: keyboard preview, cancel, confirm, undo, local file error/retry, local preview, empty queue, reset, loaded images, no external requests, responsive 1440/834/390.');
+ console.log('PASS browser: keyboard preview, cancel, confirm, undo, local file error/retry, local preview, empty queue, reset, loaded images, no external requests, responsive 1280/834/390.');
 }finally{await browser.close();await new Promise(ok=>server.close(ok))}

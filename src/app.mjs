@@ -42,22 +42,21 @@ function item(listing) {
 }
 function renderStats() {
   const data = getStats(state);
-  stats.innerHTML = '<div><dt>Listings</dt><dd>'+String(data.listings).padStart(2,'0')+'</dd></div>'+
-    '<div class="stat-attention"><dt>Need guidance</dt><dd>'+String(data.needsAttention).padStart(2,'0')+'</dd></div>'+
-    '<div><dt>Reviewed here</dt><dd>'+String(data.reviewed).padStart(2,'0')+'</dd></div>';
+  stats.innerHTML = '<div><dt>Photos needing guidance</dt><dd>'+data.needsAttention+'</dd></div>'+
+    '<div><dt>Reviewed</dt><dd>'+data.reviewed+'</dd></div>';
 }
 function renderSidebar(listing) {
   const items = visibleListings(state);
   const filters = [['all','All'],['needs','Needs guidance'],['clear','No open guidance']];
-  return '<aside class="listings" aria-label="Listings"><div class="sidebar-head"><p class="eyebrow">LISTINGS</p><h2>Review queue</h2><p>Choose an item to see individual feedback.</p></div>'+
+  return '<aside class="listings" aria-label="Listings"><div class="sidebar-head"><h2>Listings</h2><p>Review queue</p></div>'+
     '<div class="filters" role="group" aria-label="Filter listings">'+filters.map(([id,label])=>'<button type="button" class="filter'+(state.filter===id?' active':'')+'" data-action="filter" data-id="'+id+'" data-focus="filter-'+id+'" aria-pressed="'+(state.filter===id)+'">'+label+'</button>').join('')+'</div>'+
     '<div class="listing-list">'+(items.length?items.map(item).join(''):'<p class="queue-empty">No listings match this filter.</p>')+'</div>'+
-    '<div class="sidebar-note">'+icon('info')+'<p><strong>Demo data only</strong><br>Changes stay in this tab. No photos leave your device.</p></div></aside>';
+    '<div class="sidebar-note">'+icon('info')+'<p>Sample listings. All changes stay in this tab.</p></div></aside>';
 }
 function renderPreview(photo) {
   const preview=state.preview;
-  return '<section class="preview-panel" aria-labelledby="preview-title"><div class="panel-top"><span class="step-index">02</span><div><h2 id="preview-title" tabindex="-1">Preview the replacement</h2><p>Compare the original and the proposed image before confirming.</p></div>'+pill('Not saved','caution')+'</div>'+
-    '<div class="compare"><figure><figcaption><span>BEFORE</span> Original photo</figcaption>'+picture(photo,'compare-image')+'</figure><figure><figcaption><span>AFTER</span> Proposed replacement</figcaption>'+picture(preview,'compare-image after')+'</figure></div>'+
+  return '<section class="preview-panel" aria-labelledby="preview-title"><div class="panel-top"><div><h2 id="preview-title" tabindex="-1">Preview the replacement</h2><p>Compare the original and the proposed image before confirming.</p></div>'+pill('Not saved','caution')+'</div>'+
+    '<div class="compare"><figure><figcaption>Original photo</figcaption>'+picture(photo,'compare-image')+'</figure><figure><figcaption>Proposed replacement</figcaption>'+picture(preview,'compare-image after')+'</figure></div>'+
     '<div class="preview-info">'+icon('info')+'<div><strong>'+ (preview.kind==='local'?'File checks passed, content not evaluated':'Illustrated example of the recommended change')+'</strong><p>'+ (preview.kind==='local'?escape(preview.width+' × '+preview.height+' pixels. Check the original guidance yourself; no image analysis is performed.'):'This is a hand-authored synthetic example. Review the change yourself.')+'</p></div></div>'+
     '<div class="preview-actions">'+button('Cancel preview','cancel','secondary')+button('Confirm replacement','confirm','primary',{icon:'check'})+'</div></section>';
 }
@@ -65,25 +64,25 @@ function renderError() {
   return state.error ? '<div class="error" role="alert" id="file-error" tabindex="-1">'+icon('warning')+'<div><strong>Photo not ready for preview</strong><p>'+escape(state.error)+'</p>'+button('Choose another image','upload','text',{icon:'upload'})+button('Dismiss','dismiss-error','text')+'</div></div>' : '';
 }
 function renderInspector(photo) {
-  if (photo.status==='reviewed') return '<section class="inspector reviewed" aria-labelledby="inspector-title"><span class="step-index good-index">'+icon('check',22)+'</span><p class="eyebrow">REVIEW COMPLETE</p><h3 id="inspector-title" tabindex="-1">Replacement confirmed</h3><p class="inspector-text">You reviewed this photo in the prototype. This is not a marketplace approval.</p><div class="guidance">Your previous photo is available until you reset this demo.</div><div class="stack-actions">'+button('Review next issue','next','primary',{icon:'arrow'})+button('Undo replacement','undo','secondary',{icon:'undo'})+'</div></section>';
-  if (photo.status==='clear') return '<section class="inspector reviewed" aria-labelledby="inspector-title"><span class="step-index good-index">'+icon('check',22)+'</span><p class="eyebrow">NO SAMPLE ISSUE</p><h3 id="inspector-title" tabindex="-1">Nothing to change here</h3><p class="inspector-text">This synthetic image has no predefined issue. It was not checked by a live moderation service.</p><div class="stack-actions">'+button('Review next issue','next','primary',{icon:'arrow'})+'</div></section>';
+  if (photo.status==='reviewed') return '<section class="inspector reviewed" aria-labelledby="inspector-title"><span class="step-index good-index">'+icon('check',22)+'</span><h3 id="inspector-title" tabindex="-1">Replacement confirmed</h3><p class="inspector-text">You reviewed this photo in the prototype. This is not a marketplace approval.</p><div class="guidance">Your previous photo is available until you reset this demo.</div><div class="stack-actions">'+button('Review next issue','next','primary',{icon:'arrow'})+button('Undo replacement','undo','secondary',{icon:'undo'})+'</div></section>';
+  if (photo.status==='clear') return '<section class="inspector reviewed" aria-labelledby="inspector-title"><span class="step-index good-index">'+icon('check',22)+'</span><h3 id="inspector-title" tabindex="-1">Nothing to change here</h3><p class="inspector-text">This synthetic image has no predefined issue. It was not checked by a live moderation service.</p><div class="stack-actions">'+button('Review next issue','next','primary',{icon:'arrow'})+'</div></section>';
   const badge=photoState(photo);
-  return '<section class="inspector" aria-labelledby="inspector-title"><div class="inspector-top"><span class="step-index">01</span>'+pill(badge.text,badge.tone,badge.glyph)+'</div><p class="eyebrow">PHOTO FEEDBACK</p><h3 id="inspector-title" tabindex="-1">'+escape(photo.issue.title)+'</h3><p class="inspector-text">'+escape(photo.issue.detail)+'</p>'+
-    '<div class="guidance"><span>'+icon('check',19)+' WHAT TO CHANGE</span><p>'+escape(photo.issue.guidance)+'</p></div>'+
+  return '<section class="inspector" aria-labelledby="inspector-title"><div class="inspector-top">'+pill(badge.text,badge.tone,badge.glyph)+'</div><p class="eyebrow">Photo feedback</p><h3 id="inspector-title" tabindex="-1">'+escape(photo.issue.title)+'</h3><p class="inspector-text">'+escape(photo.issue.detail)+'</p>'+
+    '<div class="guidance"><span>'+icon('check',19)+' What to change</span><p>'+escape(photo.issue.guidance)+'</p></div>'+
     renderError()+
     '<div class="stack-actions">'+button('Preview example','preview','primary',{icon:'arrow'})+button('Replace with local photo','upload','secondary',{icon:'upload'})+'</div><p class="small-note">JPEG, PNG or WebP · 10 MB max · 800 × 800 pixels minimum.<br>File checks are local; no automatic quality scoring.</p></section>';
 }
 function renderWorkspace(listing, photo) {
-  if (!listing || !photo) return '<section class="workspace-panel empty" aria-labelledby="empty-title"><div class="empty-art">'+icon('layers',45)+'</div><p class="eyebrow">REVIEW QUEUE</p><h2 id="empty-title" tabindex="-1">No open guidance</h2><p>There are no listings in this filter. You can return to all listings, review your changes, or reset the demo.</p><div class="preview-actions">'+button('View all listings','all','primary')+'</div></section>';
+  if (!listing || !photo) return '<section class="workspace-panel empty" aria-labelledby="empty-title"><div class="empty-art">'+icon('layers',45)+'</div><h2 id="empty-title" tabindex="-1">No open guidance</h2><p>There are no listings in this filter. You can return to all listings, review your changes, or reset the demo.</p><div class="preview-actions">'+button('View all listings','all','primary')+'</div></section>';
   const badge=photoState(photo),issues=openCount(listing);
-  return '<article class="workspace-panel" aria-labelledby="listing-title"><header class="listing-header"><div><p class="eyebrow">LISTING / '+escape(listing.code)+'</p><h2 id="listing-title">'+escape(listing.title)+'</h2><p>'+listing.photos.length+' photos · '+(issues?issues+' with open guidance':'No open guidance')+'</p></div>'+pill(issues?issues+' to review':'No open guidance',issues?'critical':'good',issues?'warning':'check')+'</header>'+
-    '<div class="media-section"><div class="media-title"><h3>Listing photos</h3><span>Individual feedback</span></div><div class="photo-grid" role="group" aria-label="Listing photos">'+listing.photos.map(thumb).join('')+'</div></div>'+
+  return '<article class="workspace-panel" aria-labelledby="listing-title"><header class="listing-header"><div><p class="eyebrow">Listing '+escape(listing.code)+'</p><h2 id="listing-title">'+escape(listing.title)+'</h2><p>'+listing.photos.length+' photos · '+(issues?issues+' with open guidance':'No open guidance')+'</p></div>'+pill(issues?issues+' to review':'No open guidance',issues?'critical':'good',issues?'warning':'check')+'</header>'+
+    '<div class="media-section"><div class="media-title"><h3>Listing photos</h3></div><div class="photo-grid" role="group" aria-label="Listing photos">'+listing.photos.map(thumb).join('')+'</div></div>'+
     (state.preview? renderPreview(photo):
       '<div class="review-grid"><section class="photo-display" aria-label="Selected photo"><div class="display-head"><span>'+icon('image',18)+' '+escape(photo.label)+'</span>'+pill(badge.text,badge.tone,badge.glyph)+'</div>'+picture(photo,'main-image')+
       '<p class="photo-caption">'+(photo.status==='reviewed'?'Reviewed replacement in this local demo':photo.status==='clear'?'Synthetic photo with no predefined issue':'Original synthetic sample')+'</p></section>'+renderInspector(photo)+'</div>')+
     (state.preview?renderError():'')+
     '<input type="file" id="local-file" class="screen-reader-only" aria-label="Select replacement image from your device" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" tabindex="-1">'+
-    '<div class="workspace-bottom"><span>'+icon('info',15)+' Review one photo at a time. Preview and cancel actions never change the listing.</span><span>01 / PHOTO DESK</span></div></article>';
+    '<div class="workspace-bottom"><span>'+icon('info',15)+' Review one photo at a time. Preview and cancel actions never change the listing.</span></div></article>';
 }
 function revokeUnused() {
   const active = new Set(state.listings.flatMap(l=>l.photos.flatMap(p=>[p.src,p.previous?.src])).filter(Boolean));

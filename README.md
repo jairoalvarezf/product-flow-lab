@@ -51,6 +51,10 @@ Files and choices exist only in the open browser tab. Reset or reload removes th
 - `styles.css`: shared color, type and spacing tokens, layouts and visible states; reduced-motion support.
 - `assets/`: source SVGs for the synthetic catalog, including illustrative recovery comparisons.
 - `tests/model.test.mjs`: preview/cancel/confirm/undo, file constraints, per-photo isolation, filters and empty/reset state.
-- `tests/browser.mjs`: browser interactions, keyboard focus, invalid file retry, local replacement, image loading, responsive widths and absence of external network calls.
+- `tests/browser.mjs`: browser interactions, keyboard focus, responsive workspace rail / inspector, invalid file retry, local replacement, image loading, responsive widths and absence of external network calls.
 
 The prototype is intentionally bounded to the decision and recovery experience. It does not claim user-study validation or equivalent accessibility certification; those require a separate evaluation with representative users and assistive technologies.
+
+## Interface foundations
+
+The product interface is a new, independent reconstruction informed by the portfolio's measured design foundations: blue action and emphasis roles, a 15% blue secondary surface, red error markers on a 4% black feedback surface, 5/6px component radii, 32/48px controls and the 4/12/16/24px spacing rhythm. The native source type family is Proxima Nova; the app uses it only if locally available, then Inter or a system fallback, with no external font calls. The darker blue emphasis role is used for readable button labels, and error text is darker than its marker for contrast. The workspace shell, synthetic catalog, status semantics, and responsive layout are adaptations for this prototype, not documented production components. All icons and illustrations are newly authored; no private design assets or source file links are published.
