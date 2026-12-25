@@ -1,0 +1,55 @@
+name: Verified repository recovery backup
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - chore/recovery-backup
+    paths:
+      - '.github/workflows/recovery-backup.yml'
+permissions:
+  contents: read
+jobs:
+  verify-bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Mirror, bundle and restore all refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/recovery"
+          mirror="$RUNNER_TEMP/mirror.git"
+          restored="$RUNNER_TEMP/restored.git"
+          destination="$RUNNER_TEMP/recovery"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.extraHeader=AUTHORIZATION: basic $auth" clone --mirror "https://github.com/$REPOSITORY.git" "$mirror"
+          git -C "$mirror" for-each-ref --format='%(refname) %(objectname)' | LC_ALL=C sort > "$destination/refs.txt"
+          git -C "$mirror" bundle create "$destination/repository.bundle" --all
+          git -C "$mirror" bundle verify "$destination/repository.bundle"
+          git clone --mirror "$destination/repository.bundle" "$restored"
+          git -C "$restored" for-each-ref --format='%(refname) %(objectname)' | LC_ALL=C sort > "$RUNNER_TEMP/restored-refs.txt"
+          diff -u "$destination/refs.txt" "$RUNNER_TEMP/restored-refs.txt"
+          git -C "$restored" fsck --full --no-reflogs
+          if git -C "$mirror" lfs ls-files --all | grep -q .; then
+            git -C "$mirror" -c "http.extraHeader=AUTHORIZATION: basic $auth" lfs fetch --all
+            tar -C "$mirror" -cf "$destination/lfs-objects.tar" lfs/objects
+          fi
+          unset auth GH_TOKEN
+          cd "$destination"
+          sha256sum repository.bundle refs.txt $(test ! -f lfs-objects.tar || echo lfs-objects.tar) > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          printf 'Mirror restored and exact refs verified at %s\n' "$(date -u +%FT%TZ)" > RESTORE-VERIFIED.txt
+      - name: Retain verified bundle briefly for transfer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: repository-recovery
+          path: ${{ runner.temp }}/recovery/*
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+# Recovery snapshot 2026-12-25
